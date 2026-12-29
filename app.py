@@ -62,13 +62,6 @@ st.markdown(
         border-left: 5px solid #00d4aa;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-    .fintech-card {
-        background-color: #131b2e;
-        padding: 18px;
-        border-radius: 12px;
-        border: 1px solid #24304f;
-        margin-bottom: 14px;
-    }
     .admin-badge {
         background-color: rgba(0, 212, 170, 0.16);
         color: #00d4aa;
@@ -89,7 +82,6 @@ st.markdown(
 
 BASE_DIR = Path(__file__).parent
 
-# Ảnh minh họa phù hợp từng chuyên mục (tự fallback về SVG nếu mạng chặn)
 IMAGE_URLS = {
     "overview": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
     "datapay": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200&q=80",
@@ -111,26 +103,18 @@ def find_local_image(candidates: list[str]) -> Path | None:
 
 
 def make_svg_data_uri(title: str, subtitle: str, accent: str = "#00d4aa") -> str:
-    svg = f"""
-    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">
-      <defs>
-        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#0f172a"/>
-          <stop offset="55%" stop-color="#132238"/>
-          <stop offset="100%" stop-color="#0b1320"/>
-        </linearGradient>
-      </defs>
-      <rect width="900" height="280" rx="20" fill="url(#bg)"/>
-      <circle cx="770" cy="60" r="120" fill="{accent}" opacity="0.14"/>
-      <rect x="34" y="34" width="10" height="212" rx="5" fill="{accent}"/>
-      <text x="70" y="118" fill="#f8fafc" font-family="Arial, sans-serif" font-size="38" font-weight="700">{title}</text>
-      <text x="70" y="166" fill="#94a3b8" font-family="Arial, sans-serif" font-size="20">{subtitle}</text>
-      <rect x="70" y="198" width="210" height="40" rx="10" fill="{accent}" opacity="0.18"/>
-      <text x="92" y="224" fill="{accent}" font-family="Arial, sans-serif" font-size="16" font-weight="700">FINTECH • REAL-TIME</text>
-    </svg>
-    """.strip()
-    b64 = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
-    return f"data:image/svg+xml;base64,{b64}"
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">'
+        f'<rect width="900" height="280" rx="20" fill="#0f172a"/>'
+        f'<circle cx="770" cy="60" r="120" fill="{accent}" opacity="0.14"/>'
+        f'<rect x="34" y="34" width="10" height="212" rx="5" fill="{accent}"/>'
+        f'<text x="70" y="118" fill="#f8fafc" font-family="Arial, sans-serif" font-size="38" font-weight="700">{title}</text>'
+        f'<text x="70" y="166" fill="#94a3b8" font-family="Arial, sans-serif" font-size="20">{subtitle}</text>'
+        f'<rect x="70" y="198" width="210" height="40" rx="10" fill="{accent}" opacity="0.18"/>'
+        f'<text x="92" y="224" fill="{accent}" font-family="Arial, sans-serif" font-size="16" font-weight="700">FINTECH • REAL-TIME</text>'
+        f'</svg>'
+    )
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("utf-8")
 
 
 def render_visual(candidates: list[str], url_key: str, title: str, subtitle: str, accent: str = "#00d4aa", height: int = 210):
@@ -157,13 +141,20 @@ def render_visual(candidates: list[str], url_key: str, title: str, subtitle: str
 
 
 def default_transactions_df() -> pd.DataFrame:
-    month_prefix = date.today().strftime("%Y-%m")
-    return pd.DataFrame(
-        [
-            {"Ngày": f"{month_prefix}-02", "Loại": "Thu nhập", "Kênh": "Việc làm thêm", "Danh mục": "Ca làm part-time", "Số tiền": 4200000.0, "Ghi chú": "Lương ca tối"},
-            {"Ngày": f"{month_prefix}-05", "Loại": "Thu nhập", "Kênh": "Freelance", "Danh mục": "Dữ liệu / Báo cáo", "Số tiền": 2800000.0, "Ghi chú": "Nhận job ngoài"},
-            {"Ngày": f"{month_prefix}-06", "Loại": "Chi phí", "Kênh": "Cố định", "Danh mục": "Nhà ở & Tiện ích", "Số tiền": 2400000.0, "Ghi chú": "Phòng trọ, điện nước"},
-            {"Ngày": f"{month_prefix}-08", "Loại": "Chi phí", "Kênh": "Sinh hoạt", "Danh mục": "Ăn uống", "Số tiền": 1350000.0, "Ghi chú": "Chi tiêu hàng ngày"},
-            {"Ngày": f"{month_prefix}-10", "Loại": "Chi phí", "Kênh": "Phát triển", "Danh mục": "Học tập & Công cụ", "Số tiền": 500000.0, "Ghi chú": "Tài khoản học/AI"},
-            {"Ngày": f"{month_prefix}-12", "Loại": "Chi phí", "Kênh": "Sinh hoạt", "Danh mục": "Di chuyển", "Số tiền": 320000.0, "Ghi chú": "Xăng / xe công nghệ"},
-            {"Ngày": f"{month_prefix}-16", "Loại": "Thu nhập", "Kênh": "Fintech", "Danh mục": "Lãi
+    mp = date.today().strftime("%Y-%m")
+    rows = [
+        (f"{mp}-02", "Thu nhập", "Việc làm thêm", "Ca làm part-time", 4200000.0, "Lương ca tối"),
+        (f"{mp}-05", "Thu nhập", "Freelance", "Dữ liệu / Báo cáo", 2800000.0, "Nhận job ngoài"),
+        (f"{mp}-06", "Chi phí", "Cố định", "Nhà ở & Tiện ích", 2400000.0, "Phòng trọ, điện nước"),
+        (f"{mp}-08", "Chi phí", "Sinh hoạt", "Ăn uống", 1350000.0, "Chi tiêu hàng ngày"),
+        (f"{mp}-10", "Chi phí", "Phát triển", "Học tập & Công cụ", 500000.0, "Tài khoản học/AI"),
+        (f"{mp}-12", "Chi phí", "Sinh hoạt", "Di chuyển", 320000.0, "Xăng / xe công nghệ"),
+        (f"{mp}-16", "Thu nhập", "Fintech", "Lãi tiết kiệm số", 250000.0, "Sinh lời linh hoạt"),
+    ]
+    return pd.DataFrame(rows, columns=["Ngày", "Loại", "Kênh", "Danh mục", "Số tiền", "Ghi chú"])
+
+
+def default_datapay_history_df() -> pd.DataFrame:
+    today_str = date.today().strftime("%Y-%m-%d")
+    rows = [
+        (f"{today
