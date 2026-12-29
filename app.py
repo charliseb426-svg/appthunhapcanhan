@@ -22,7 +22,6 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def get_secret(name, default=""):
-    """Lấy giá trị từ Streamlit Secrets hoặc biến môi trường."""
     try:
         return st.secrets[name]
     except Exception:
@@ -60,7 +59,6 @@ st.markdown(
         padding: 16px;
         border-radius: 12px;
         border-left: 5px solid #00d4aa;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
     .admin-badge {
         background-color: rgba(0, 212, 170, 0.16);
@@ -94,7 +92,7 @@ def format_vnd(amount: float) -> str:
     return f"{amount:,.0f} ₫".replace(",", ".")
 
 
-def find_local_image(candidates: list[str]) -> Path | None:
+def find_local_image(candidates):
     for name in candidates:
         p = BASE_DIR / name
         if p.exists() and p.is_file():
@@ -102,22 +100,20 @@ def find_local_image(candidates: list[str]) -> Path | None:
     return None
 
 
-def make_svg_data_uri(title: str, subtitle: str, accent: str = "#00d4aa") -> str:
+def make_svg_data_uri(title, subtitle, accent="#00d4aa"):
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">'
-        f'<rect width="900" height="280" rx="20" fill="#0f172a"/>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280">'
+        '<rect width="900" height="280" rx="20" fill="#0f172a"/>'
         f'<circle cx="770" cy="60" r="120" fill="{accent}" opacity="0.14"/>'
         f'<rect x="34" y="34" width="10" height="212" rx="5" fill="{accent}"/>'
         f'<text x="70" y="118" fill="#f8fafc" font-family="Arial, sans-serif" font-size="38" font-weight="700">{title}</text>'
         f'<text x="70" y="166" fill="#94a3b8" font-family="Arial, sans-serif" font-size="20">{subtitle}</text>'
-        f'<rect x="70" y="198" width="210" height="40" rx="10" fill="{accent}" opacity="0.18"/>'
-        f'<text x="92" y="224" fill="{accent}" font-family="Arial, sans-serif" font-size="16" font-weight="700">FINTECH • REAL-TIME</text>'
-        f'</svg>'
+        "</svg>"
     )
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("utf-8")
 
 
-def render_visual(candidates: list[str], url_key: str, title: str, subtitle: str, accent: str = "#00d4aa", height: int = 210):
+def render_visual(candidates, url_key, title, subtitle, accent="#00d4aa", height=200):
     local_img = find_local_image(candidates)
     if local_img is not None:
         st.image(str(local_img), use_container_width=True)
@@ -125,36 +121,10 @@ def render_visual(candidates: list[str], url_key: str, title: str, subtitle: str
     fallback_uri = make_svg_data_uri(title, subtitle, accent=accent)
     img_url = IMAGE_URLS.get(url_key, fallback_uri)
     st.markdown(
-        f"""
-        <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #24304f;margin-bottom:14px;">
-            <img src="{img_url}" onerror="this.onerror=null;this.src='{fallback_uri}';"
-                 style="width:100%;height:{height}px;object-fit:cover;display:block;filter:brightness(0.55);" />
-            <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;
-                        background:linear-gradient(180deg, rgba(11,15,25,0.05) 0%, rgba(11,15,25,0.88) 100%);">
-                <div style="font-size:26px;font-weight:800;color:#f8fafc;">{title}</div>
-                <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">{subtitle}</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-def default_transactions_df() -> pd.DataFrame:
-    mp = date.today().strftime("%Y-%m")
-    rows = [
-        (f"{mp}-02", "Thu nhập", "Việc làm thêm", "Ca làm part-time", 4200000.0, "Lương ca tối"),
-        (f"{mp}-05", "Thu nhập", "Freelance", "Dữ liệu / Báo cáo", 2800000.0, "Nhận job ngoài"),
-        (f"{mp}-06", "Chi phí", "Cố định", "Nhà ở & Tiện ích", 2400000.0, "Phòng trọ, điện nước"),
-        (f"{mp}-08", "Chi phí", "Sinh hoạt", "Ăn uống", 1350000.0, "Chi tiêu hàng ngày"),
-        (f"{mp}-10", "Chi phí", "Phát triển", "Học tập & Công cụ", 500000.0, "Tài khoản học/AI"),
-        (f"{mp}-12", "Chi phí", "Sinh hoạt", "Di chuyển", 320000.0, "Xăng / xe công nghệ"),
-        (f"{mp}-16", "Thu nhập", "Fintech", "Lãi tiết kiệm số", 250000.0, "Sinh lời linh hoạt"),
-    ]
-    return pd.DataFrame(rows, columns=["Ngày", "Loại", "Kênh", "Danh mục", "Số tiền", "Ghi chú"])
-
-
-def default_datapay_history_df() -> pd.DataFrame:
-    today_str = date.today().strftime("%Y-%m-%d")
-    rows = [
-        (f"{today
+        f'<div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #24304f;margin-bottom:14px;">'
+        f'<img src="{img_url}" onerror="this.onerror=null;this.src=\'{fallback_uri}\';" '
+        f'style="width:100%;height:{height}px;object-fit:cover;display:block;filter:brightness(0.55);"/>'
+        f'<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;'
+        f'background:linear-gradient(180deg,rgba(11,15,25,0.05) 0%,rgba(11,15,25,0.88) 100%);">'
+        f'<div style="font-size:26px;font-weight:800;color:#f8fafc;">{title}</div>'
+        f'<div style="font-size:14px;color:#cbd5e1;margin-top:4
